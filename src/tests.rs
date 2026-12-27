@@ -25,3 +25,16 @@ fn test_write() {
     });
     assert_eq!(x, 42 + 3 + 4);
 }
+
+#[test]
+fn test_empty() {
+    let result = alloca::with_alloca(0, |memory| {
+        assert!(memory.is_empty());
+        42
+    });
+    assert_eq!(result, 42);
+    alloca::with_alloca_zeroed(0, |memory| assert!(memory.is_empty()));
+    alloca::alloca::<(), _>(|slot| {
+        slot.write(());
+    });
+}
