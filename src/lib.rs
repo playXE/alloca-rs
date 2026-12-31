@@ -54,7 +54,17 @@ unsafe extern "C-unwind" fn trampoline<F: FnOnce(*mut MaybeUninit<u8>)>(
 /// - Allocating more memory than thread stack size.
 ///
 ///   This will trigger segfault on stack overflow.
+///
+/// # Panics
+///
+/// Panics if `size` is larger than `isize::MAX`, since a Rust slice can never be
+/// larger than that and the C variable-length array length would overflow.
 pub fn with_alloca<R>(size: usize, f: impl FnOnce(&mut [MaybeUninit<u8>]) -> R) -> R {
+    assert!(
+        size <= isize::MAX as usize,
+        "size must not exceed isize::MAX"
+    );
+
     let mut ret = MaybeUninit::uninit();
 
     let closure = |ptr| {

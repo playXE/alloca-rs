@@ -25,3 +25,9 @@ fn test_write() {
     });
     assert_eq!(x, 42 + 3 + 4);
 }
+
+#[test]
+#[should_panic(expected = "size must not exceed isize::MAX")]
+fn test_rejects_size_above_isize_max() {
+    alloca::with_alloca(isize::MAX as usize + 1, |_| ());
+}
